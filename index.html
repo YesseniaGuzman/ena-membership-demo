@@ -53,24 +53,46 @@ function go(){var u=U[$("u").value];if($("pin").value===u[1]){me=u[0];nav("m")}e
 function nav(t){stp();tab=t;var n=$("n");n.hidden=false;n.innerHTML=[["m","Miembros"],["p","Pagos"],["a","Acceso"],["x","Salir"]].map(function(x){return'<button class="'+(x[0]==t?"on":"")+'" onclick="'+(x[0]=="x"?"login()":"nav(\'"+x[0]+"\')")+'">'+x[1]+"</button>"}).join("");({m:vm,p:vp,a:va})[t]()}
 function srt(){return S.m.slice().sort(function(a,b){return a.id-b.id})}
 /* ---- Miembros ---- */
-function vm(){$("v").innerHTML='<h2>Miembros</h2><div class="c"><b>Nuevo registro</b><label>ID del miembro</label><input id="fid" inputmode="numeric" placeholder="Ej. 9001" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,\'\')"><button class="s w" onclick="rcam()">📷 Escanear carnet con QR</button><div id="rb"></div><label>Nombre completo</label><input id="fn" autocomplete="off"><label>Correo</label><input id="fe" type="email"><label>Teléfono</label><div class="r"><span class="pf">+503</span><input id="ft" type="tel" inputmode="numeric" maxlength="8" placeholder="8 dígitos" oninput="this.value=this.value.replace(/\\D/g,\'\')"></div><p id="er2" class="no"></p><button class="w" onclick="addm()">Registrar</button></div><div id="cr"></div><button class="s w" onclick="showM=!showM;vm()">'+(showM?"Ocultar miembros":"Ver miembros registrados ("+S.m.length+")")+"</button>"+(showM?'<div class="c" style="margin-top:12px">'+srt().map(function(x){var ok=paid(x.id);return'<div class="m" onclick="car('+x.id+')"><div><b>'+esc(x.n)+"</b><br><small>ID "+fi(x.id)+'</small></div><span class="b '+(ok?"ok":"no")+'">'+(ok?"Al día":"Sin pago del mes")+"</span></div>"}).join("")+"</div>":"")}
+function vm(){$("v").innerHTML='<h2>Miembros</h2><div class="c"><b>Nuevo registro</b><label>ID del miembro</label><input id="fid" inputmode="numeric" placeholder="Ej. 9001" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,\'\')"><button class="s w" onclick="rcam()">📷 Escanear carnet con QR</button><div id="rb"></div>'+qrPhoto("Leer QR desde una foto","memberPhoto")+'<p id="rf" class="no" aria-live="polite"></p><label>Nombre completo</label><input id="fn" autocomplete="off"><label>Correo</label><input id="fe" type="email"><label>Teléfono</label><div class="r"><span class="pf">+503</span><input id="ft" type="tel" inputmode="numeric" maxlength="8" placeholder="8 dígitos" oninput="this.value=this.value.replace(/\\D/g,\'\')"></div><p id="er2" class="no"></p><button class="w" onclick="addm()">Registrar</button></div><div id="cr"></div><button class="s w" onclick="showM=!showM;vm()">'+(showM?"Ocultar miembros":"Ver miembros registrados ("+S.m.length+")")+"</button>"+(showM?'<div class="c" style="margin-top:12px">'+srt().map(function(x){var ok=paid(x.id);return'<div class="m" onclick="car('+x.id+')"><div><b>'+esc(x.n)+"</b><br><small>ID "+fi(x.id)+'</small></div><span class="b '+(ok?"ok":"no")+'">'+(ok?"Al día":"Sin pago del mes")+"</span></div>"}).join("")+"</div>":"")}
 function addm(){var n=$("fn").value.trim(),e=$("fe").value.trim(),t=$("ft").value.trim(),er=$("er2");
 var id=parseInt($("fid").value,10);if(!id)return er.textContent="Escribe o escanea el ID del miembro.";if(M(id))return er.textContent="Ese ID ya está registrado a nombre de "+M(id).n+".";if(!n)return er.textContent="Escribe el nombre completo.";if(e.indexOf("@")<1)return er.textContent="Escribe un correo válido.";if(t.length!=8)return er.textContent="El teléfono debe tener 8 dígitos después de +503.";
 S.m.push({id:id,n:n,e:e,t:"503"+t});sv();vm();car(id)}
-function rcam(){cam("rb",function(c){var i=pid(c);if(i){stp();$("fid").value=i;$("rb").innerHTML='<p class="ok"><b>✅ Carnet leído: ID '+i+'</b></p>'}},1500)}
-function car(id){var x=M(id);$("cr").innerHTML='<div class="c"><b>Carnet · '+esc(x.n)+"</b>"+qr("ENA|"+x.id)+"<small>ID "+fi(x.id)+" · "+esc(x.e||"sin correo")+" · "+(x.t?"+"+esc(x.t):"sin teléfono")+"</small></div>";$("cr").scrollIntoView()}
+function readMemberQr(c){var i=pid(c);if(!i)return false;stp();$("fid").value=i;$("rb").innerHTML='<p class="ok"><b>✅ Carnet leído: ID '+i+'</b></p>';return true}
+function rcam(){cam("rb",readMemberQr,1500)}
+function qrPhoto(label,handler){return '<button type="button" class="s w" onclick="this.nextElementSibling.click()">'+label+'</button><input type="file" accept="image/*" hidden onchange="'+handler+'(this)">'}
+function memberPhoto(input){$("rf").textContent="";pic(input,readMemberQr,$("rf"))}
 /* ---- Cámara QR ---- */
 function cam(bx,cb,cd){stp();cbk=cb;cdk=cd;var b=$(bx);b.innerHTML='<video id="vd" playsinline muted></video><p id="sm"><small>Abriendo cámara…</small></p>';
-function fail(e){var aviso="No se pudo abrir la cámara aquí.";
+function fail(e){var aviso="El navegador no pudo iniciar el escaneo en vivo. Puedes leer el QR desde una foto.";
 if(e&&e.name==="QrReaderUnavailable")aviso="No se pudo cargar el lector de QR. Recarga la página o escribe el ID manualmente.";
 else if(e&&e.name==="NotAllowedError")aviso="El navegador no tiene permiso para usar la cámara.";
 else if(e&&e.name==="NotReadableError")aviso="El navegador no pudo iniciar la cámara. Cierra otras aplicaciones que la estén usando y vuelve a intentar.";
-b.innerHTML='<div class="c no" style="margin:0">'+aviso+'<br><small>Abre el enlace en Safari o Chrome y permite el acceso a la cámara. Mientras tanto, toma una foto del QR.</small></div><label class="fb"><input type="file" accept="image/*" capture="environment" hidden onchange="pic(this)">📷 Tomar foto del QR</label><button class="s w" onclick="cam(\''+bx+'\',cbk,cdk)">Reintentar cámara</button><p id="cm" class="no"></p>'}
+b.innerHTML='<div class="c no" style="margin:0">'+aviso+'<br><small>Abre el enlace en Safari o Chrome y permite el acceso a la cámara. También puedes elegir una foto del QR que ya tengas guardada.</small></div><label class="fb"><input type="file" accept="image/*" capture="environment" hidden onchange="pic(this)">📷 Tomar foto del QR</label>'+qrPhoto("Elegir foto del QR","pic")+'<button class="s w" onclick="cam(\''+bx+'\',cbk,cdk)">Reintentar cámara</button><p id="cm" class="no" aria-live="polite"></p>'}
 if(typeof jsQR!=="function")return fail({name:"QrReaderUnavailable"});
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail();
 navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){stream=s;var v=$("vd");v.srcObject=s;v.play();$("sm").innerHTML="<small>Apunta al código QR del carnet</small>";var c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),nx=0;
 (function lp(){if(stream!==s)return;if(v.readyState>=2&&v.videoWidth&&Date.now()>nx){var k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);var r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r&&r.data){nx=Date.now()+cd+300;cb(r.data)}}requestAnimationFrame(lp)})()}).catch(fail)}
-function pic(i){var f=i.files[0];if(!f)return;if(typeof jsQR!=="function"){$("cm").textContent="No se pudo cargar el lector de QR. Recarga la página o escribe el ID manualmente.";i.value="";return;}var im=new Image();im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;var x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);var r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r&&r.data)cbk(r.data);else $("cm").textContent="No se encontró el QR. Acerca la cámara e inténtalo otra vez."};im.src=URL.createObjectURL(f);i.value=""}
+function pic(input,readQr,status){
+var f=input.files[0];if(!f)return;
+input.value="";
+readQr=readQr||cbk;
+status=status||$("cm");
+if(typeof jsQR!=="function"){status.textContent="No se pudo cargar el lector de QR. Recarga la página o escribe el ID manualmente.";return}
+status.textContent="";
+var im=new Image(),url=URL.createObjectURL(f);
+im.onload=function(){
+URL.revokeObjectURL(url);
+if(!status.isConnected)return;
+var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
+c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+var x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+var r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+if(!r||!r.data){status.textContent="No se encontró un QR. Prueba con una foto nítida y de cerca.";return}
+if(readQr(r.data)===false)status.textContent="El QR no contiene un ID de miembro.";
+};
+im.onerror=function(){URL.revokeObjectURL(url);status.textContent="No se pudo abrir la imagen. Prueba con una foto JPG o PNG."};
+im.src=url;
+}
 function stp(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
 /* ---- Pagos ---- */
 function vp(){var mo=new Date().getMonth();$("v").innerHTML='<h2>Pagos</h2><div class="c"><label>Identificar al miembro</label><div class="r"><button id="mc" onclick="pm(\'c\')">Por código</button><button id="mq" onclick="pm(\'q\')">Escanear QR</button></div><div id="idb"></div><div id="pw"></div><label>Mes habilitado</label><select id="par">'+AR.map(function(a,i){return"<option"+(i==mo?" selected":"")+">"+a+"</option>"}).join("")+'</select><label>Monto a pagar</label><select id="pt">'+MT.map(function(m){return"<option value="+m+">$"+m+"</option>"}).join("")+'</select><label>Recibió el pago</label><select id="pby">'+U.map(function(u){return"<option"+(u[0]==me?" selected":"")+">"+u[0]+"</option>"}).join("")+'</select><label>Firma</label><canvas id="cv"></canvas><div class="r"><button class="s" onclick="cl()">Borrar firma</button><button onclick="addp()">Registrar pago</button></div></div><div id="fx"></div><button class="s w" onclick="showH=!showH;vp()">'+(showH?"Ocultar historial":"Historial de pagos")+"</button>"+(showH?'<div class="c" style="margin-top:12px">'+S.p.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p){var x=M(p.mid)||{n:"?"};return'<div class="m" onclick="fac(\''+p.id+'\')"><div><b>'+esc(x.n)+"</b><br><small>"+fd(p.ts)+" · ID "+fi(p.mid)+" · "+p.ar+"<br>Recibió: "+esc(p.by)+'</small></div><span class="b '+(p.pag>=p.tot?"ok":"no")+'">$'+p.pag+"</span></div>"}).join("")+"</div>":"");ini();pm(pmode)}
