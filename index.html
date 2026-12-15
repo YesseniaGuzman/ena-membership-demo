@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>ENA · Gestión de miembros</title>
+<meta name="claude:search" content="App de gestión de miembros de Élite Nacional Ampliado para tablet o celular. Registra miembros con ID numérico tipo 1001, cobra pagos mensuales en efectivo con firma, envía el comprobante por WhatsApp o correo, y controla el acceso escaneando el código QR del carnet con alerta verde de pago verificado o roja de acceso denegado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--ac:#b8860b;--bd:#e2e5e9;--ok:#157f3b;--no:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--tx:#eef0f3;--mu:#9aa3ad;--bd:#2c333b;--ok:#4cc77a;--no:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2026;--tx:#eef0f3;--mu:#9aa3ad;--bd:#2c333b;--ok:#4cc77a;--no:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 14px 90px}h2{margin:6px 0 12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+button{padding:11px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;margin-top:10px}
+button.s{background:var(--bd);color:var(--tx)}.r{display:flex;gap:8px}.r>*{flex:1}.w{width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;margin:0;border-radius:0;background:none;color:var(--mu);padding:14px 4px}nav button.on{color:var(--ac)}
+.m{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.b{font-size:12px;padding:3px 8px;border-radius:99px;border:1px solid;white-space:nowrap}.ok{color:var(--ok)}.no{color:var(--no)}
+canvas{width:100%;height:130px;border:1px dashed var(--mu);border-radius:8px;touch-action:none;background:#1b2026}
+.q{display:flex;justify-content:center;padding:10px}.q svg{width:170px;height:170px;background:#fff;padding:8px;border-radius:8px}
+small{color:var(--mu)}.pf{flex:0 0 66px!important;padding:11px 0;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.sg{background:#1b2026;border-radius:8px;margin-top:8px}.msg{white-space:pre-line;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:14px;margin-top:8px}
+#vd{width:100%;border-radius:12px;background:#000;max-height:60vh}label.fb{display:block;text-align:center;padding:11px;border-radius:8px;background:var(--ac);color:#fff;font-weight:600;font-size:15px;margin:10px 0 0}
+#pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:34px;font-weight:800;padding:24px}#pop small{color:#fff;font-weight:400;font-size:18px;margin-top:12px}#pop.ok{background:#157f3b}#pop.no{background:#c62828}
+</style></head><body><main id="v"></main><nav id="n" hidden></nav>
+<div id="pop" hidden onclick="this.hidden=true"></div>
+<script>
+var U=[["Operador de prueba 1","1111"],["Operador de prueba 2","2222"],["Operador de prueba 3","3333"],["Operador de prueba 4","4444"],["Operador de prueba 5","5555"],["Operador de prueba 6","6666"]];
+var AR=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"],MT=[20,50,300,400,500];
+var S,me=null,tab="m",sig=false,showM=false,showH=false,showA=false,stream=null,pt=0,pmid=0,pmode="c",cbk=null,cdk=0;
+function ld(){var d=null;try{d=JSON.parse(localStorage.getItem("ena-demo-v1"))}catch(e){}
+if(!d||!d.m||!d.m.length)d={m:[{id:9001,n:"Miembro de prueba 1",e:"",t:""},{id:9002,n:"Miembro de prueba 2",e:"",t:""},{id:9003,n:"Miembro de prueba 3",e:"",t:""}],p:[{id:"00000001",mid:9001,ar:"DICIEMBRE",tot:20,pag:0,by:"Operador de prueba 6",f:"01/12/2026"},{id:"00000002",mid:9002,ar:"DICIEMBRE",tot:400,pag:400,by:"Operador de prueba 6",f:"01/12/2026"}],a:[]};
+d.m.forEach(function(m){m.n=((m.n||"")+" "+(m.a||"")).trim();delete m.a;delete m.c});
+d.p.forEach(function(p){if(!p.ts){var q=(p.f||"").split("/");p.ts=Date.UTC(+q[2]||2026,(+q[1]||1)-1,+q[0]||1)}p.y=p.y||new Date(p.ts).getUTCFullYear()});
+d.a=(d.a||[]).filter(function(a){return a.ts});S=d}
+ld();
+function sv(){try{localStorage.setItem("ena-demo-v1",JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function M(id){return S.m.filter(function(x){return x.id==id})[0]}
+function fi(id){return String(id)}
+function p2(n){return(n<10?"0":"")+n}
+function fd(t){var d=new Date(t);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()}
+function fh(t){var d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())}
+function paid(id){var n=new Date();return S.p.some(function(p){return p.mid==id&&p.ar==AR[n.getMonth()]&&p.y==n.getFullYear()&&p.pag>=p.tot})}
+function pid(s){var d=String(s).match(/\d+/g);return d?parseInt(d[d.length-1],10):0}
+function qr(t){var q=qrcode(0,"M");q.addData(t);q.make();return'<div class="q">'+q.createSvgTag({cellSize:5,margin:0})+"</div>"}
+function login(){me=null;$("n").hidden=true;$("v").innerHTML='<div class="c"><h2>ENA · Acceso</h2><label>Usuario</label><select id="u">'+U.map(function(u,i){return'<option value="'+i+'">'+u[0]+"</option>"}).join("")+'</select><label>PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4"><button class="w" onclick="go()">Entrar</button><p id="er" class="no"></p><small>Demo pública. Usa datos ficticios. Los cambios se guardan en este navegador. PIN 1111, 2222… según el usuario.</small></div>'}
+function go(){var u=U[$("u").value];if($("pin").value===u[1]){me=u[0];nav("m")}else $("er").textContent="PIN incorrecto"}
+function nav(t){stp();tab=t;var n=$("n");n.hidden=false;n.innerHTML=[["m","Miembros"],["p","Pagos"],["a","Acceso"],["x","Salir"]].map(function(x){return'<button class="'+(x[0]==t?"on":"")+'" onclick="'+(x[0]=="x"?"login()":"nav(\'"+x[0]+"\')")+'">'+x[1]+"</button>"}).join("");({m:vm,p:vp,a:va})[t]()}
+function srt(){return S.m.slice().sort(function(a,b){return a.id-b.id})}
+/* ---- Miembros ---- */
+function vm(){$("v").innerHTML='<h2>Miembros</h2><div class="c"><b>Nuevo registro</b><label>ID del miembro</label><input id="fid" inputmode="numeric" placeholder="Ej. 9001" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,\'\')"><button class="s w" onclick="rcam()">📷 Escanear carnet con QR</button><div id="rb"></div><label>Nombre completo</label><input id="fn" autocomplete="off"><label>Correo</label><input id="fe" type="email"><label>Teléfono</label><div class="r"><span class="pf">+503</span><input id="ft" type="tel" inputmode="numeric" maxlength="8" placeholder="8 dígitos" oninput="this.value=this.value.replace(/\\D/g,\'\')"></div><p id="er2" class="no"></p><button class="w" onclick="addm()">Registrar</button></div><div id="cr"></div><button class="s w" onclick="showM=!showM;vm()">'+(showM?"Ocultar miembros":"Ver miembros registrados ("+S.m.length+")")+"</button>"+(showM?'<div class="c" style="margin-top:12px">'+srt().map(function(x){var ok=paid(x.id);return'<div class="m" onclick="car('+x.id+')"><div><b>'+esc(x.n)+"</b><br><small>ID "+fi(x.id)+'</small></div><span class="b '+(ok?"ok":"no")+'">'+(ok?"Al día":"Sin pago del mes")+"</span></div>"}).join("")+"</div>":"")}
+function addm(){var n=$("fn").value.trim(),e=$("fe").value.trim(),t=$("ft").value.trim(),er=$("er2");
+var id=parseInt($("fid").value,10);if(!id)return er.textContent="Escribe o escanea el ID del miembro.";if(M(id))return er.textContent="Ese ID ya está registrado a nombre de "+M(id).n+".";if(!n)return er.textContent="Escribe el nombre completo.";if(e.indexOf("@")<1)return er.textContent="Escribe un correo válido.";if(t.length!=8)return er.textContent="El teléfono debe tener 8 dígitos después de +503.";
+S.m.push({id:id,n:n,e:e,t:"503"+t});sv();vm();car(id)}
+function rcam(){cam("rb",function(c){var i=pid(c);if(i){stp();$("fid").value=i;$("rb").innerHTML='<p class="ok"><b>✅ Carnet leído: ID '+i+'</b></p>'}},1500)}
+function car(id){var x=M(id);$("cr").innerHTML='<div class="c"><b>Carnet · '+esc(x.n)+"</b>"+qr("ENA|"+x.id)+"<small>ID "+fi(x.id)+" · "+esc(x.e||"sin correo")+" · "+(x.t?"+"+esc(x.t):"sin teléfono")+"</small></div>";$("cr").scrollIntoView()}
+/* ---- Cámara QR ---- */
+function cam(bx,cb,cd){stp();cbk=cb;cdk=cd;var b=$(bx);b.innerHTML='<video id="vd" playsinline muted></video><p id="sm"><small>Abriendo cámara…</small></p>';
+function fail(e){b.innerHTML='<div class="c no" style="margin:0">'+(e&&e.name=="NotAllowedError"?"La cámara está bloqueada para esta página.":"No se pudo abrir la cámara aquí.")+'<br><small>Abre el enlace en Safari o Chrome y permite el acceso a la cámara. Mientras tanto, toma una foto del QR.</small></div><label class="fb"><input type="file" accept="image/*" capture="environment" hidden onchange="pic(this)">📷 Tomar foto del QR</label><button class="s w" onclick="cam(\''+bx+'\',cbk,cdk)">Reintentar cámara</button><p id="cm" class="no"></p>'}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof jsQR=="undefined")return fail();
+navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){stream=s;var v=$("vd");v.srcObject=s;v.play();$("sm").innerHTML="<small>Apunta al código QR del carnet</small>";var c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true}),nx=0;
+(function lp(){if(stream!==s)return;if(v.readyState>=2&&v.videoWidth&&Date.now()>nx){var k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);var r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r&&r.data){nx=Date.now()+cd+300;cb(r.data)}}requestAnimationFrame(lp)})()}).catch(fail)}
+function pic(i){var f=i.files[0];if(!f)return;var im=new Image();im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;var x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);var r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r&&r.data)cbk(r.data);else $("cm").textContent="No se encontró el QR. Acerca la cámara e inténtalo otra vez."};im.src=URL.createObjectURL(f);i.value=""}
+function stp(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+/* ---- Pagos ---- */
+function vp(){var mo=new Date().getMonth();$("v").innerHTML='<h2>Pagos</h2><div class="c"><label>Identificar al miembro</label><div class="r"><button id="mc" onclick="pm(\'c\')">Por código</button><button id="mq" onclick="pm(\'q\')">Escanear QR</button></div><div id="idb"></div><div id="pw"></div><label>Mes habilitado</label><select id="par">'+AR.map(function(a,i){return"<option"+(i==mo?" selected":"")+">"+a+"</option>"}).join("")+'</select><label>Monto a pagar</label><select id="pt">'+MT.map(function(m){return"<option value="+m+">$"+m+"</option>"}).join("")+'</select><label>Recibió el pago</label><select id="pby">'+U.map(function(u){return"<option"+(u[0]==me?" selected":"")+">"+u[0]+"</option>"}).join("")+'</select><label>Firma</label><canvas id="cv"></canvas><div class="r"><button class="s" onclick="cl()">Borrar firma</button><button onclick="addp()">Registrar pago</button></div></div><div id="fx"></div><button class="s w" onclick="showH=!showH;vp()">'+(showH?"Ocultar historial":"Historial de pagos")+"</button>"+(showH?'<div class="c" style="margin-top:12px">'+S.p.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p){var x=M(p.mid)||{n:"?"};return'<div class="m" onclick="fac(\''+p.id+'\')"><div><b>'+esc(x.n)+"</b><br><small>"+fd(p.ts)+" · ID "+fi(p.mid)+" · "+p.ar+"<br>Recibió: "+esc(p.by)+'</small></div><span class="b '+(p.pag>=p.tot?"ok":"no")+'">$'+p.pag+"</span></div>"}).join("")+"</div>":"");ini();pm(pmode)}
+function okm(x){$("pw").innerHTML='<p class="ok"><b>✅ ID '+fi(x.id)+" · "+esc(x.n)+"</b></p>"}
+function pm(m){pmode=m;stp();pmid=0;$("pw").innerHTML="";$("mc").className=m=="c"?"":"s";$("mq").className=m=="q"?"":"s";
+if(m=="c")$("idb").innerHTML='<label>ID del miembro</label><input id="pi" placeholder="9002" inputmode="numeric" autocomplete="off" oninput="pin(this.value)">';
+else{$("idb").innerHTML='<div id="cb" style="margin-top:10px"></div>';cam("cb",function(c){var x=M(pid(c));if(x){stp();pmid=x.id;okm(x);$("cb").innerHTML='<button class="s w" onclick="pm(\'q\')">Escanear otro</button>'}else $("pw").innerHTML='<p class="no">Código no registrado</p>'},3000)}}
+function pin(v){var x=M(pid(v));pmid=x?x.id:0;if(x)okm(x);else $("pw").innerHTML=v.length>2?'<p class="no">No registrado</p>':""}
+function ini(){sig=false;var c=$("cv"),r=c.getBoundingClientRect();c.width=r.width*2;c.height=260;var x=c.getContext("2d"),dr=false;x.lineWidth=4;x.lineCap="round";x.strokeStyle="#fff";
+function g(e){var b=c.getBoundingClientRect();return[(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]}
+c.onpointerdown=function(e){dr=true;sig=true;var p=g(e);x.beginPath();x.moveTo(p[0],p[1]);c.setPointerCapture(e.pointerId)};
+c.onpointermove=function(e){if(!dr)return;var p=g(e);x.lineTo(p[0],p[1]);x.stroke()};c.onpointerup=function(){dr=false}}
+function cl(){var c=$("cv");c.getContext("2d").clearRect(0,0,c.width,c.height);sig=false}
+function addp(){var n=Date.now(),id=Math.random().toString(16).slice(2,10),t=+$("pt").value,p={id:id,mid:pmid,ar:$("par").value,y:new Date().getFullYear(),tot:t,pag:t,by:$("pby").value,ts:n,f:fd(n),firma:sig?$("cv").toDataURL():""};if(!M(p.mid)){$("fx").innerHTML='<div class="c no">Primero identifica al miembro (código o QR).</div>';return}S.p.push(p);sv();pmid=0;vp();fac(id)}
+function msg(p,x){return"Comprobante de pago ENA #"+p.id+"\nMiembro: "+x.n+" (ID "+fi(x.id)+")\nMes: "+p.ar+" "+p.y+"\nMonto: $"+p.tot+" (efectivo)\nFecha: "+fd(p.ts)+"\nRecibió: "+p.by+"\nGracias por tu pago."}
+function fac(id){var p=S.p.filter(function(x){return x.id==id})[0],x=M(p.mid);$("fx").innerHTML='<div class="c"><b>✅ Pago registrado</b><div class="msg">'+esc(msg(p,x))+"</div>"+(p.firma?'<div class="sg"><img src="'+p.firma+'" style="width:100%;max-height:90px;object-fit:contain"></div>':"")+qr("FAC|"+p.id)+"<b>Enviar comprobante</b><br><small>Se envía a los datos con que se registró el miembro.</small>"+'<div class="r"><button onclick="env(\''+p.id+"','w')\""+(x.t?"":" disabled")+">WhatsApp</button><button onclick=\"env('"+p.id+"','e')\""+(x.e?"":" disabled")+">Correo</button></div><small>"+(x.t?"WhatsApp: +"+esc(x.t):"Sin teléfono registrado")+" · "+(x.e?esc(x.e):"sin correo registrado")+"</small></div>";$("fx").scrollIntoView()}
+function env(id,k){var p=S.p.filter(function(x){return x.id==id})[0],x=M(p.mid),tx=msg(p,x);
+if(k=="e")location.href="mailto:"+encodeURIComponent(x.e)+"?subject="+encodeURIComponent("Comprobante de pago ENA #"+p.id)+"&body="+encodeURIComponent(tx);
+else window.open("https://wa.me/"+x.t.replace(/\D/g,"")+"?text="+encodeURIComponent(tx),"_blank")}
+/* ---- Acceso ---- */
+function va(){$("v").innerHTML='<div id="cb" style="margin-top:8px"></div><button id="ab" class="s w"></button><div id="al"></div>';$("ab").onclick=function(){showA=!showA;ual()};cam("cb",chk,5500);ual()}
+function ual(){$("ab").textContent=showA?"Ocultar accesos":"Últimos accesos";$("al").innerHTML=showA?'<div class="c" style="margin-top:12px">'+(S.a.slice().sort(function(a,b){return a.ts-b.ts}).slice(-100).map(function(a){return'<div class="m"><div><b>'+esc(a.nm||"No registrado")+"</b><br><small>"+fd(a.ts)+" · "+fh(a.ts)+(a.id?" · ID "+fi(a.id):"")+'</small></div><span class="b '+(a.ok?"ok":"no")+'">'+(a.ok?"PAGO VERIFICADO":"DENEGADO")+"</span></div>"}).join("")||"<small>Aún no hay accesos.</small>")+"</div>":""}
+function chk(raw){var id=pid(raw),x=M(id),ok=!!x&&paid(id),t=Date.now(),h;
+if(!x)h="ACCESO DENEGADO<small>No registrado</small>";else if(ok)h="✅ PAGO VERIFICADO<small>"+esc(x.n)+" · ID "+fi(x.id)+"</small>";else h="ACCESO DENEGADO<small>"+esc(x.n)+" · sin pago de "+AR[new Date().getMonth()].toLowerCase()+"</small>";
+S.a.push({ts:t,id:x?x.id:0,nm:x?x.n:"",ok:ok});sv();var p=$("pop");p.className=ok?"ok":"no";p.innerHTML=h+"<small>Toca para cerrar</small>";p.hidden=false;clearTimeout(pt);pt=setTimeout(function(){p.hidden=true},5000);if(tab=="a")ual()}
+login();
+</script></body></html>
